@@ -1,0 +1,4 @@
+# conflict reduce/reduce
+@S -> @A | @B
+@A -> x
+@B -> x

@@ -1,0 +1,2 @@
+# dangling else -> conflict shift/reduce, gramatica nu e LR(1)
+@I -> if c @I | if c @I else @I | x

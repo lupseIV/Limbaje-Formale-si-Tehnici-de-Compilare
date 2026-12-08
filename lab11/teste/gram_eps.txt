@@ -1,0 +1,3 @@
+# a^n b^n, n >= 0 (productie epsilon)
+@S -> a @S b | ~
+@A -> @A b | ~

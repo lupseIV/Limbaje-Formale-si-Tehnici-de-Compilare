@@ -1,0 +1,3 @@
+# exemplul de la curs: S -> CC, C -> cC | d
+@S -> @C @C
+@C -> c @C | d

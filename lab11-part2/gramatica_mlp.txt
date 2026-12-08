@@ -1,0 +1,52 @@
+# Gramatica MLP (Lab1AnalizatorLexical/SpecificareMPL(BNF)) in formatul analizorului LR(1).
+# Neterminalele incep cu '@'; terminalele sunt exact atomii din code_configs/.
+#
+# Diferente fata de BNF (acelasi limbaj):
+#  - ';' in plus de la finalul lui <lista_citire> eliminat (ca in Lab 8)
+#  - listele folosesc recursivitate la stanga
+#  - dangling else: <instr> e impartit in instructiuni "matched" (orice if are else)
+#    si "unmatched" (se termina cu un if fara else). Intre "if ( ... )" si "else"
+#    poate sta doar o instructiune matched => else apartine celui mai apropiat if.
+#    while are aceeasi categorie ca instructiunea din corpul sau.
+
+@program -> @antet @lista_struct @main | @antet @main
+@antet -> #include < iostream > using namespace std ;
+@main -> int main ( ) { @lista_instr return CONST ; }
+
+@lista_struct -> @def_struct | @lista_struct @def_struct
+@def_struct -> struct ID { @lista_decl } ;
+@lista_decl -> @decl | @lista_decl @decl
+@decl -> @tip @lista_id ;
+@lista_id -> ID | @lista_id , ID
+@tip -> int | double | ID
+
+@lista_instr -> @instr | @lista_instr @instr
+@instr -> @instr_m | @instr_u
+
+# matched: nu lasa niciun if fara else la final
+@instr_m -> @decl | @atribuire | @intrare | @iesire | @instr_comp
+@instr_m -> if ( @conditie ) @instr_m else @instr_m
+@instr_m -> while ( @conditie ) @instr_m
+
+# unmatched: se termina cu un if fara else
+@instr_u -> if ( @conditie ) @instr
+@instr_u -> if ( @conditie ) @instr_m else @instr_u
+@instr_u -> while ( @conditie ) @instr_u
+
+@instr_comp -> { @lista_instr }
+
+@atribuire -> @variabila = @expr ;
+@variabila -> ID | ID . ID
+
+@intrare -> cin @lista_citire ;
+@lista_citire -> >> @variabila | @lista_citire >> @variabila
+@iesire -> cout @lista_afisare ;
+@lista_afisare -> << @element | @lista_afisare << @element
+@element -> @expr | endl
+
+@conditie -> @expr @op_rel @expr
+@op_rel -> < | <= | > | >= | == | !=
+
+@expr -> @termen | @expr + @termen | @expr - @termen
+@termen -> @factor | @termen * @factor | @termen / @factor
+@factor -> @variabila | CONST | ( @expr )
