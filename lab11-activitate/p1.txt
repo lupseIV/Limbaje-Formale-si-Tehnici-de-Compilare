@@ -1,0 +1,12 @@
+// suma si produsul a doua numere
+int main() {
+    int a, b;
+    int suma, prod;
+    cin >> a;
+    cin >> b;
+    suma = a + b;
+    prod = a * b;
+    cout << suma;
+    cout << prod;
+    return 0;
+}

@@ -1,0 +1,30 @@
+Tema 6 - Specificarea limbajului minimal (subset al MLP, sintaxa C++)
+
+1. Alfabetul
+   - litere mari si mici ale alfabetului englez, cifrele 0-9, caracterul '_'
+
+2. Atomi lexicali
+   - cuvinte rezervate: int main cin cout return
+   - operatori: +  -  *  =  >>  <<
+   - separatori: ( ) { } ; , spatiu, tab, linie noua
+   - identificator: litera_sau_'_' { litera | cifra | '_' }
+   - constanta intreaga: 0 | cifra_nenula { cifra }
+   - comentariu: // pana la sfarsitul liniei (ignorat)
+
+3. Sintaxa (BNF)
+   program   ::= "int" "main" "(" ")" "{" decl_list stmt_list "return" CONST ";" "}"
+   decl_list ::= decl | decl_list decl
+   decl      ::= "int" id_list ";"                      (a) declaratii de variabile intregi
+   id_list   ::= ID | id_list "," ID
+   stmt_list ::= stmt | stmt_list stmt
+   stmt      ::= ID "=" expr ";"                        (e) atribuire: variabila <- expresie
+               | "cin" ">>" ID ";"                      (b) citire a unui intreg
+               | "cout" "<<" ID ";"                     (c) afisarea valorii unei variabile
+   expr      ::= expr "+" term | expr "-" term | term   (d) expresii aritmetice
+   term      ::= term "*" factor | factor
+   factor    ::= "(" expr ")" | ID | CONST
+
+   Prioritatea (* inaintea lui + si -) si asociativitatea la stanga
+   rezulta din structura gramaticii (expr / term / factor), fara %left/%right.
+   bison nu raporteaza niciun conflict shift/reduce sau reduce/reduce.
+
