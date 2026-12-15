@@ -71,12 +71,51 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include <stdarg.h>
 int yylex(void);
 extern int yylineno;
 extern FILE* yyin;
+FILE* out_asm = NULL;
+
 void yyerror(const char* s) { fprintf(stderr, "Eroare sintactica la linia %d: %s\n", yylineno, s); }
 
-#line 80 "lang.tab.c"
+char* vars[256];
+int var_count = 0;
+
+void add_var(const char* name) {
+    for (int i = 0; i < var_count; i++){
+        if(strcmp(vars[i], name) == 0) {
+            fprintf(stderr, "Eroare semantica la linia %d: variabila '%s' redeclarata.\n", yylineno, name);
+            exit(1);
+        }
+    }
+    vars[var_count++] = strdup(name);
+}
+
+void exists_var(const char* name){
+    for (int i = 0; i < var_count; i++) {
+        if (strcmp(vars[i], name) == 0) return;
+    }
+    fprintf(stderr, "Eroare semantica la linia %d: variabila '%s' nedeclarata.\n", yylineno, name);
+    exit(1);
+}
+
+/* Functie helper pentru concatenarea fragmentelor de cod ASM */
+char* emit(const char* fmt, ...) {
+    va_list args;
+    va_start(args, fmt);
+    int len = vsnprintf(NULL, 0, fmt, args);
+    va_end(args);
+
+    char* buf = (char*)malloc(len + 1);
+    va_start(args, fmt);
+    vsnprintf(buf, len + 1, fmt, args);
+    va_end(args);
+    return buf;
+}
+
+#line 119 "lang.tab.c"
 
 # ifndef YY_CAST
 #  ifdef __cplusplus
@@ -520,11 +559,11 @@ static const yytype_int8 yytranslate[] =
 
 #if YYDEBUG
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
-static const yytype_int8 yyrline[] =
+static const yytype_uint8 yyrline[] =
 {
-       0,    13,    13,    15,    16,    18,    20,    21,    23,    24,
-      26,    27,    28,    31,    32,    33,    35,    36,    38,    39,
-      40
+       0,    58,    58,    84,    85,    87,    89,    90,    92,    93,
+      99,   105,   111,   120,   125,   130,   135,   140,   145,   147,
+     153
 };
 #endif
 
@@ -1107,8 +1146,158 @@ yyreduce:
   YY_REDUCE_PRINT (yyn);
   switch (yyn)
     {
+  case 2: /* program: INT MAIN '(' ')' '{' decl_list stmt_list RETURN CONST ';' '}'  */
+#line 59 "lang.y"
+      {
+          fprintf(out_asm, "bits 32\n");
+          fprintf(out_asm, "global main\n");
+          fprintf(out_asm, "extern printf, scanf, exit\n\n");
 
-#line 1112 "lang.tab.c"
+          fprintf(out_asm, "section .data\n");
+          fprintf(out_asm, "    fmt_in  db \"%%d\", 0\n");
+          fprintf(out_asm, "    fmt_out db \"%%d\", 10, 0\n\n");
+
+          fprintf(out_asm, "section .bss\n");
+          for (int i = 0; i < var_count; i++) {
+              fprintf(out_asm, "    var_%s resd 1\n", vars[i]);
+          }
+
+          fprintf(out_asm, "\nsection .text\n");
+          fprintf(out_asm, "main:\n");
+          fprintf(out_asm, "%s", (yyvsp[-4].str));
+          fprintf(out_asm, "    ; return %s\n", (yyvsp[-2].str));
+          fprintf(out_asm, "    push dword %s\n", (yyvsp[-2].str));
+          fprintf(out_asm, "    call exit\n");
+
+          free((yyvsp[-4].str));
+          free((yyvsp[-2].str));
+      }
+#line 1176 "lang.tab.c"
+    break;
+
+  case 6: /* id_list: ID  */
+#line 89 "lang.y"
+                { add_var((yyvsp[0].str)); free((yyvsp[0].str)); }
+#line 1182 "lang.tab.c"
+    break;
+
+  case 7: /* id_list: id_list ',' ID  */
+#line 90 "lang.y"
+                            { add_var((yyvsp[0].str)); free((yyvsp[0].str)); }
+#line 1188 "lang.tab.c"
+    break;
+
+  case 8: /* stmt_list: stmt  */
+#line 92 "lang.y"
+                  { (yyval.str) = (yyvsp[0].str); }
+#line 1194 "lang.tab.c"
+    break;
+
+  case 9: /* stmt_list: stmt_list stmt  */
+#line 94 "lang.y"
+           {
+                 (yyval.str) = emit("%s%s", (yyvsp[-1].str), (yyvsp[0].str));
+                 free((yyvsp[-1].str)); free((yyvsp[0].str));
+           }
+#line 1203 "lang.tab.c"
+    break;
+
+  case 10: /* stmt: ID '=' expr ';'  */
+#line 100 "lang.y"
+     {
+         exists_var((yyvsp[-3].str));
+         (yyval.str) = emit("    ; %s = expr\n%s    pop eax\n    mov [var_%s], eax\n\n", (yyvsp[-3].str), (yyvsp[-1].str), (yyvsp[-3].str));
+         free((yyvsp[-3].str)); free((yyvsp[-1].str));
+     }
+#line 1213 "lang.tab.c"
+    break;
+
+  case 11: /* stmt: CIN SHR ID ';'  */
+#line 106 "lang.y"
+     {
+         exists_var((yyvsp[-1].str));
+         (yyval.str) = emit("    ; cin >> %s\n    push dword var_%s\n    push dword fmt_in\n    call scanf\n    add esp, 8\n\n", (yyvsp[-1].str), (yyvsp[-1].str));
+         free((yyvsp[-1].str));
+     }
+#line 1223 "lang.tab.c"
+    break;
+
+  case 12: /* stmt: COUT SHL ID ';'  */
+#line 112 "lang.y"
+     {
+         exists_var((yyvsp[-1].str));
+         (yyval.str) = emit("    ; cout << %s\n    push dword [var_%s]\n    push dword fmt_out\n    call printf\n    add esp, 8\n\n", (yyvsp[-1].str), (yyvsp[-1].str));
+         free((yyvsp[-1].str));
+     }
+#line 1233 "lang.tab.c"
+    break;
+
+  case 13: /* expr: expr '+' term  */
+#line 121 "lang.y"
+      {
+          (yyval.str) = emit("%s%s    pop ebx\n    pop eax\n    add eax, ebx\n    push eax\n", (yyvsp[-2].str), (yyvsp[0].str));
+          free((yyvsp[-2].str)); free((yyvsp[0].str));
+      }
+#line 1242 "lang.tab.c"
+    break;
+
+  case 14: /* expr: expr '-' term  */
+#line 126 "lang.y"
+      {
+          (yyval.str) = emit("%s%s    pop ebx\n    pop eax\n    sub eax, ebx\n    push eax\n", (yyvsp[-2].str), (yyvsp[0].str));
+          free((yyvsp[-2].str)); free((yyvsp[0].str));
+      }
+#line 1251 "lang.tab.c"
+    break;
+
+  case 15: /* expr: term  */
+#line 131 "lang.y"
+      { (yyval.str) = (yyvsp[0].str); }
+#line 1257 "lang.tab.c"
+    break;
+
+  case 16: /* term: term '*' factor  */
+#line 136 "lang.y"
+      {
+          (yyval.str) = emit("%s%s    pop ebx\n    pop eax\n    imul eax, ebx\n    push eax\n", (yyvsp[-2].str), (yyvsp[0].str));
+          free((yyvsp[-2].str)); free((yyvsp[0].str));
+      }
+#line 1266 "lang.tab.c"
+    break;
+
+  case 17: /* term: factor  */
+#line 141 "lang.y"
+      { (yyval.str) = (yyvsp[0].str); }
+#line 1272 "lang.tab.c"
+    break;
+
+  case 18: /* factor: '(' expr ')'  */
+#line 146 "lang.y"
+      { (yyval.str) = (yyvsp[-1].str); }
+#line 1278 "lang.tab.c"
+    break;
+
+  case 19: /* factor: ID  */
+#line 148 "lang.y"
+      {
+          exists_var((yyvsp[0].str));
+          (yyval.str) = emit("    push dword [var_%s]\n", (yyvsp[0].str));
+          free((yyvsp[0].str));
+      }
+#line 1288 "lang.tab.c"
+    break;
+
+  case 20: /* factor: CONST  */
+#line 154 "lang.y"
+      {
+          (yyval.str) = emit("    push dword %s\n", (yyvsp[0].str));
+          free((yyvsp[0].str));
+      }
+#line 1297 "lang.tab.c"
+    break;
+
+
+#line 1301 "lang.tab.c"
 
       default: break;
     }
@@ -1301,11 +1490,31 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 42 "lang.y"
+#line 159 "lang.y"
 
 
 int main(int argc, char** argv) {
-    if (argc > 1 && !(yyin = fopen(argv[1], "r"))) { perror(argv[1]); return 1; }
-    if (yyparse() == 0) { printf("Program corect lexical si sintactic.\n"); return 0; }
-    return 1;
+    if (argc < 2) {
+            fprintf(stderr, "Utilizare: %s <fisier_sursa> [fisier_iesire.asm]\n", argv[0]);
+            return 1;
+        }
+        if (!(yyin = fopen(argv[1], "r"))) {
+            perror(argv[1]);
+            return 1;
+        }
+        const char* out_name = (argc >= 3) ? argv[2] : "out.asm";
+        if (!(out_asm = fopen(out_name, "w"))) {
+            perror(out_name);
+            return 1;
+        }
+
+        int res = yyparse();
+        fclose(yyin);
+        fclose(out_asm);
+
+        if (res == 0) {
+            printf("Compilare reusita! Codul ASM a fost generat in '%s'.\n", out_name);
+            return 0;
+        }
+        return 1;
 }

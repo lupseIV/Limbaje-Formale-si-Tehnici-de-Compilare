@@ -2,6 +2,7 @@
 #include "lang.tab.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 %}
 %option noyywrap yylineno
 
@@ -13,8 +14,8 @@
 "return"                { return RETURN; }
 ">>"                    { return SHR; }
 "<<"                    { return SHL; }
-[a-zA-Z_][a-zA-Z0-9_]*  { return ID; }
-0|[1-9][0-9]*           { return CONST; }
+[a-zA-Z_][a-zA-Z0-9_]*  { yylval.str = strdup(yytext); return ID; }
+0|[1-9][0-9]*           { yylval.str = strdup(yytext); return CONST; }
 [-+*=;,(){}]            { return yytext[0]; }
 "//".*                  { /* comentariu */ }
 [ \t\r\n]+              { /* spatii albe */ }

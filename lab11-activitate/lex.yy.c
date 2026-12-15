@@ -494,8 +494,9 @@ char *yytext;
 #include "lang.tab.h"
 #include <stdio.h>
 #include <stdlib.h>
-#line 498 "lex.yy.c"
+#include <string.h>
 #line 499 "lex.yy.c"
+#line 500 "lex.yy.c"
 
 #define INITIAL 0
 
@@ -712,9 +713,9 @@ YY_DECL
 		}
 
 	{
-#line 8 "lang.l"
+#line 9 "lang.l"
 
-#line 718 "lex.yy.c"
+#line 719 "lex.yy.c"
 
 	while ( /*CONSTCOND*/1 )		/* loops until end-of-file is reached */
 		{
@@ -783,76 +784,76 @@ do_action:	/* This label is used only to access EOF actions. */
 
 case 1:
 YY_RULE_SETUP
-#line 9 "lang.l"
+#line 10 "lang.l"
 { return INT; }
 	YY_BREAK
 case 2:
 YY_RULE_SETUP
-#line 10 "lang.l"
+#line 11 "lang.l"
 { return MAIN; }
 	YY_BREAK
 case 3:
 YY_RULE_SETUP
-#line 11 "lang.l"
+#line 12 "lang.l"
 { return CIN; }
 	YY_BREAK
 case 4:
 YY_RULE_SETUP
-#line 12 "lang.l"
+#line 13 "lang.l"
 { return COUT; }
 	YY_BREAK
 case 5:
 YY_RULE_SETUP
-#line 13 "lang.l"
+#line 14 "lang.l"
 { return RETURN; }
 	YY_BREAK
 case 6:
 YY_RULE_SETUP
-#line 14 "lang.l"
+#line 15 "lang.l"
 { return SHR; }
 	YY_BREAK
 case 7:
 YY_RULE_SETUP
-#line 15 "lang.l"
+#line 16 "lang.l"
 { return SHL; }
 	YY_BREAK
 case 8:
 YY_RULE_SETUP
-#line 16 "lang.l"
-{ return ID; }
+#line 17 "lang.l"
+{ yylval.str = strdup(yytext); return ID; }
 	YY_BREAK
 case 9:
 YY_RULE_SETUP
-#line 17 "lang.l"
-{ return CONST; }
+#line 18 "lang.l"
+{ yylval.str = strdup(yytext); return CONST; }
 	YY_BREAK
 case 10:
 YY_RULE_SETUP
-#line 18 "lang.l"
+#line 19 "lang.l"
 { return yytext[0]; }
 	YY_BREAK
 case 11:
 YY_RULE_SETUP
-#line 19 "lang.l"
+#line 20 "lang.l"
 { /* comentariu */ }
 	YY_BREAK
 case 12:
 /* rule 12 can match eol */
 YY_RULE_SETUP
-#line 20 "lang.l"
+#line 21 "lang.l"
 { /* spatii albe */ }
 	YY_BREAK
 case 13:
 YY_RULE_SETUP
-#line 21 "lang.l"
+#line 22 "lang.l"
 { fprintf(stderr, "Eroare lexicala la linia %d: '%s'\n", yylineno, yytext); exit(1); }
 	YY_BREAK
 case 14:
 YY_RULE_SETUP
-#line 22 "lang.l"
+#line 23 "lang.l"
 ECHO;
 	YY_BREAK
-#line 856 "lex.yy.c"
+#line 857 "lex.yy.c"
 case YY_STATE_EOF(INITIAL):
 	yyterminate();
 
@@ -1869,5 +1870,5 @@ void yyfree (void * ptr )
 
 #define YYTABLES_NAME "yytables"
 
-#line 22 "lang.l"
+#line 23 "lang.l"
 
