@@ -1,0 +1,11 @@
+{
+  "name": "lab11-activitate",
+  "version": "1.0.0",
+  "scripts": {
+    "translator": "bison -d lang.y && flex lang.l && gcc lex.yy.c lang.tab.c -o translator",
+    "p1": "./translator p1/p1.txt p1/p1.asm && nasm -f elf32 p1/p1.asm -o p1/p1.o && gcc -m32 -no-pie p1/p1.o -o p1/p1_exec",
+    "p2": "./translator p2.txt p2/p2.asm && nasm -f elf32 p2/p2.asm -o p2/p2.o && gcc -m32 -no-pie p2/p2.o -o p2/p2_exec",
+    "p2:truth": "nasm -f elf32 p2/p2_truth.asm -o p2/p2_truth.o && gcc -m32 -no-pie p2/p2_truth.o -o p2/p2_truth_exec",
+    "dubla-decl": "./translator dubla-declaratie.txt dbl.asm"
+  }
+}
